@@ -1,0 +1,17 @@
+{
+  "name": "agent-office-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A small 3D office where your Claude Code and Codex agents work, and you can look over their shoulders.",
+  "license": "MIT",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node launch.js",
+    "serve": "node server.js",
+    "demo": "node tools/demo-server.js",
+    "test": "node --test"
+  }
+}

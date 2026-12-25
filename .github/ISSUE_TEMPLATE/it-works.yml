@@ -1,0 +1,25 @@
+name: I tried it on a Mac or Linux
+description: Also when it simply works. Nobody has reported back from a real one yet.
+labels: [tried it]
+body:
+  - type: input
+    id: system
+    attributes:
+      label: Which system?
+      placeholder: macOS 26 on an M2, installed with the one line in Terminal
+    validations:
+      required: true
+  - type: checkboxes
+    id: what
+    attributes:
+      label: What worked?
+      options:
+        - label: Installing
+        - label: Opening it from Spotlight or the menu
+        - label: Seeing my own agents
+        - label: Fire
+        - label: Starting a swarm
+  - type: textarea
+    id: rest
+    attributes:
+      label: What didn't, or looked odd?

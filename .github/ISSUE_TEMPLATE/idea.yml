@@ -1,0 +1,11 @@
+name: An idea
+description: Something the office should have
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+      description: What it looks like, and when it happens. Silly ideas count.
+    validations:
+      required: true

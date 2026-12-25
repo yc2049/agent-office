@@ -1,0 +1,10 @@
+node_modules/
+package-lock.json
+*.log
+.DS_Store
+Thumbs.db
+.env*
+# made on your own computer, not part of the project
+/*.exe
+/Agent Office v2.cmd
+/pictures/

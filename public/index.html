@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Office v2</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D office with one desk per Claude Code or Codex agent"></canvas>
+
+<header class="hud">
+  <div class="brand"><img class="logo" src="/icon.svg" alt="" width="32" height="32"><b>Agent Office v2</b></div>
+  <div id="counts" class="counts" aria-live="polite">Connecting…</div>
+  <label class="field"><span>Seen in the</span>
+    <select id="window">
+      <option value="1800000">last 30 min</option>
+      <option value="10800000">last 3 hours</option>
+    </select>
+  </label>
+  <div class="spacer"></div>
+  <button id="meter" class="btn plain meter" data-icon="flame" aria-expanded="false" aria-controls="burn" title="Burn meter: what your agents use right now"><span><b>$0.00</b><span class="per"> a minute</span></span></button>
+  <div class="tools">
+    <button id="horn" class="btn plain icon" data-icon="horn" title="Back to work! (just for fun)" aria-label="Back to work"></button>
+    <button id="party" class="btn plain icon" data-icon="pizza" title="Pizza party! (just for fun)" aria-label="Pizza party"></button>
+    <button id="light-mode" class="btn plain icon"></button>
+    <button id="mute" class="btn plain icon" aria-label="Mute sounds"></button>
+    <button id="overview" class="btn plain icon" data-icon="overview" title="Back to the whole office (O)" aria-label="Back to the whole office"></button>
+  </div>
+  <button id="swarm-btn" class="btn go" data-icon="swarm" title="Start a swarm (or just type: swarm, or zerg)"><span class="l">Swarm</span></button>
+</header>
+
+<div class="legend" aria-hidden="true">
+  <div class="legend-row states">
+    <span><i style="background:#F8E6B4;border-color:#B97508"></i>Working</span>
+    <span><i style="background:#D5E2F4;border-color:#2B62B8"></i>Your turn</span>
+    <span><i style="background:#D6EBDF;border-color:#24735B"></i>Done</span>
+    <span><i style="background:#DDE4E4;border-color:#77868B"></i>Idle</span>
+  </div>
+  <div class="legend-row roles">
+    <span><svg width="34" height="28" viewBox="0 0 34 28"><rect x="24" y="2" width="1.6" height="6" fill="#5A3426"/><rect x="23.3" y="1" width="3" height="3" fill="#F2BD3B"/><rect x="6" y="7" width="22" height="14" fill="#E07F52"/><rect x="8.5" y="9.5" width="17" height="6.5" fill="#33201A"/><rect x="12" y="11.2" width="2.8" height="2.8" fill="#FFF0D6"/><rect x="19.2" y="11.2" width="2.8" height="2.8" fill="#FFF0D6"/><rect x="7" y="21" width="7.5" height="4" fill="#5A3426"/><rect x="19.5" y="21" width="7.5" height="4" fill="#5A3426"/><rect x="5" y="4.5" width="24" height="2.6" fill="#1F2A30"/><rect x="2.5" y="7" width="4" height="9" fill="#1F2A30"/><rect x="27.5" y="7" width="4" height="9" fill="#1F2A30"/></svg><span><b>Lead</b></span></span>
+    <span><svg width="34" height="28" viewBox="0 0 34 28"><rect x="24" y="2" width="1.6" height="6" fill="#5A3426"/><rect x="23.3" y="1" width="3" height="3" fill="#F2BD3B"/><rect x="6" y="7" width="22" height="14" fill="#E07F52"/><rect x="8.5" y="9.5" width="17" height="6.5" fill="#33201A"/><rect x="12" y="11.2" width="2.8" height="2.8" fill="#FFF0D6"/><rect x="19.2" y="11.2" width="2.8" height="2.8" fill="#FFF0D6"/><rect x="7" y="21" width="7.5" height="4" fill="#5A3426"/><rect x="19.5" y="21" width="7.5" height="4" fill="#5A3426"/><rect x="8" y="3" width="18" height="5" fill="#3F6FB5"/><rect x="6" y="7" width="22" height="2.2" fill="#3F6FB5"/></svg><span><b>Helper</b></span></span>
+    <span><svg width="34" height="28" viewBox="0 0 34 28"><rect x="24" y="2" width="1.6" height="6" fill="#20272D"/><rect x="23.3" y="1" width="3" height="3" fill="#1F9C8B"/><rect x="6" y="7" width="22" height="14" fill="#3A4753"/><rect x="8.5" y="9.5" width="17" height="6.5" fill="#12181D"/><rect x="12" y="11.2" width="2.8" height="2.8" fill="#5FF0D5"/><rect x="19.2" y="11.2" width="2.8" height="2.8" fill="#5FF0D5"/><rect x="7" y="21" width="7.5" height="4" fill="#20272D"/><rect x="19.5" y="21" width="7.5" height="4" fill="#20272D"/></svg><span><b>Codex</b></span></span>
+    <span><svg width="34" height="28" viewBox="0 0 34 28"><rect x="24" y="2" width="1.6" height="6" fill="#5A3426"/><rect x="23.3" y="1" width="3" height="3" fill="#F2BD3B"/><rect x="6" y="7" width="22" height="14" fill="#E07F52"/><rect x="8.5" y="9.5" width="17" height="6.5" fill="#33201A"/><rect x="12" y="11.2" width="2.8" height="2.8" fill="#FFF0D6"/><rect x="19.2" y="11.2" width="2.8" height="2.8" fill="#FFF0D6"/><rect x="7" y="21" width="7.5" height="4" fill="#5A3426"/><rect x="19.5" y="21" width="7.5" height="4" fill="#5A3426"/><circle cx="13.4" cy="12.6" r="3.4" fill="none" stroke="#F2BD3B" stroke-width="1.5"/><circle cx="20.6" cy="12.6" r="3.4" fill="none" stroke="#F2BD3B" stroke-width="1.5"/></svg><span><b>Advisor</b></span></span>
+  </div>
+  <div class="legend-row caps"><span>Helper caps</span><span><i class="dot" style="background:#3F6FB5"></i>Sonnet</span><span><i class="dot" style="background:#7A5BB5"></i>Opus</span><span><i class="dot" style="background:#2E8B6E"></i>Haiku</span></div>
+  <div class="legend-row hint"><span>Click to peek, drag to move, right-drag to turn</span></div>
+</div>
+
+<div id="conn" class="conn" hidden>Lost the connection to the office server. Retrying…</div>
+
+<div id="empty" class="empty" hidden>
+  <div class="card">
+    <b>Nobody's in the office</b>
+    <p>No Claude Code or Codex chat has been active in this time window. Start one and it will take a desk here.</p>
+  </div>
+</div>
+
+<div id="banner" class="banner" role="status"></div>
+<div id="rehearsal" class="rehearsal" inert><span>Rehearsal. These agents are made up and use no tokens.</span><button id="rehearsal-end" class="btn">End it</button></div>
+
+<div id="burn" class="burn" inert role="region" aria-label="Burn meter">
+  <b id="burn-sum"></b>
+  <ul id="burn-list"></ul>
+  <div id="burn-codex" hidden><h3>Codex plan</h3><ul id="burn-limits"></ul></div>
+  <p>Claude is priced at API list prices of 23 Dec 2026. On a subscription you don't pay this, it shows how fast you burn. Codex counts tokens only.</p>
+</div>
+
+<div id="tip" class="tip" hidden></div>
+
+<aside id="panel" class="panel" hidden aria-label="Agent details">
+  <div class="panel-nav">
+    <button id="prev" class="btn plain icon" data-icon="prev" title="Previous desk (←)" aria-label="Previous desk"></button>
+    <button id="next" class="btn plain icon" data-icon="next" title="Next desk (→)" aria-label="Next desk"></button>
+    <button id="close" class="btn plain icon" data-icon="close" title="Back to the office (Esc)" aria-label="Back to the office"></button>
+  </div>
+  <div class="who">
+    <h2 id="p-title"></h2>
+    <div class="row"><span id="p-status" class="pill"></span><span id="p-kind" class="kind"></span><span id="p-meta" class="meta"></span></div>
+  </div>
+  <ul id="p-facts" class="facts"></ul>
+  <div class="acts">
+    <div class="acts-main">
+      <button id="p-bonk" class="btn act bonk" data-icon="hammer" title="Just for fun: it doesn't change how fast the agent really works"><span class="l">Work faster!</span></button>
+      <button id="p-fire" class="btn act fire" data-icon="box" title="Really stops this agent (asks first)"><span class="l">Fire</span></button>
+    </div>
+    <div class="acts-more">
+      <button id="p-coffee" class="btn plain act" data-icon="cup" title="Just for fun: a nice cup of coffee"><span class="l">Coffee</span></button>
+      <button id="p-cook" class="btn plain act" data-icon="chef" title="Just for fun: a chef's hat and a hot stove"><span class="l">Mega cook</span></button>
+      <button id="p-zerg" class="btn plain act" data-icon="zerg" title="Copies a message for this chat: ten times the helpers, then a second wave that checks" hidden><span class="l">Zerg it</span></button>
+      <button id="p-handover" class="btn plain act" data-icon="note" hidden><span class="l">Handover</span></button>
+      <button id="p-crewfire" class="btn plain act fire" data-icon="exit" title="Really stops all its helpers (asks first)" hidden><span class="l">Fire crew</span></button>
+    </div>
+    <div id="p-confirm" class="confirm" role="alertdialog" aria-labelledby="p-confirm-h" aria-describedby="p-confirm-t" inert>
+      <b id="p-confirm-h"></b>
+      <p id="p-confirm-t"></p>
+      <p id="p-confirm-e" class="error" role="alert"></p>
+      <div class="confirm-row"><button id="p-keep" class="btn">Keep it</button><button id="p-order" class="btn" hidden>Copy the order</button><button id="p-yes" class="btn danger">Fire it</button></div>
+    </div>
+  </div>
+  <div class="panel-body" id="p-body">
+    <div id="p-now" class="now"></div>
+    <section id="p-crew-wrap" hidden><h3 id="p-crew-h"></h3><div id="p-crew" class="crew"></div></section>
+    <section id="p-task-wrap" hidden><h3><span id="p-task-h"></span> <button id="p-task-more" class="link" hidden>Show all</button></h3><p id="p-task" class="task"></p></section>
+    <section id="p-shot-wrap" hidden><h3>Last screenshot <span id="p-shot-time" class="muted"></span></h3><button id="p-shot-btn" class="shot-btn" title="See it full size" aria-label="See the screenshot full size"><img id="p-shot" alt="Latest screenshot this agent took"></button></section>
+    <section class="grow"><h3>Screen</h3><ol id="p-feed" class="feed" tabindex="0" aria-label="What it did, newest last"></ol></section>
+  </div>
+</aside>
+
+<dialog id="light" class="light" aria-label="Screenshot, full size"><img id="light-img" alt="Screenshot"><div id="light-cap"></div></dialog>
+
+<dialog id="swarm" class="swarm-box" aria-labelledby="swarm-h">
+  <form id="swarm-form" novalidate>
+    <div id="swarm-main">
+      <div class="swarm-head"><h2 id="swarm-h">New swarm</h2><button id="swarm-x" type="button" class="btn plain icon" data-icon="close" aria-label="Close"></button></div>
+      <label class="lbl" for="swarm-task">What should the swarm do?</label>
+      <textarea id="swarm-task" rows="3" maxlength="4000" placeholder="Swarm this: build the car, the island and the menu"></textarea>
+      <div class="row-between"><label class="lbl" for="swarm-n">How many at most?</label><output id="swarm-count" for="swarm-n"></output></div>
+      <div id="swarm-sizes" class="sizes"></div>
+      <input id="swarm-n" type="range" min="2" max="128" value="8">
+      <p id="swarm-zerg" class="fine zerg-note"></p>
+      <fieldset class="seg"><legend class="lbl">Who does it?</legend>
+        <label><input type="radio" name="swarm-tool" value="claude" checked><span>Claude Code</span></label>
+        <label><input type="radio" name="swarm-tool" value="codex"><span>Codex</span></label>
+        <label><input type="radio" name="swarm-tool" value="both"><span>Both</span></label>
+      </fieldset>
+      <label class="lbl" for="swarm-folder">In which folder?</label>
+      <input id="swarm-folder" list="swarm-folders" spellcheck="false" autocomplete="off" placeholder="The full path of the folder">
+      <datalist id="swarm-folders"></datalist>
+      <p id="swarm-pc" class="fine"></p>
+      <p id="swarm-missing" class="fine warn"></p>
+      <p id="swarm-msg" class="fine" role="status"></p>
+      <div class="swarm-row">
+        <button id="swarm-rehearse" type="button" class="btn" data-icon="play" title="Made-up agents for a minute. Uses no tokens."><span class="l">Rehearse for free</span></button>
+        <button id="swarm-copy" type="button" class="btn" data-icon="note"><span class="l">Copy the prompt</span></button>
+        <button id="swarm-go" type="button" class="btn go">Start for real…</button>
+      </div>
+    </div>
+    <div id="swarm-ask" class="swarm-ask" role="alertdialog" aria-labelledby="swarm-ask-h" aria-describedby="swarm-ask-t" inert>
+      <b id="swarm-ask-h"></b><p id="swarm-ask-t"></p>
+      <div class="confirm-row"><button id="swarm-no" type="button" class="btn">Not now</button><button id="swarm-yes" type="button" class="btn danger">Yes, start it</button></div>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

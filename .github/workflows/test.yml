@@ -1,0 +1,57 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        node: [20, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  # The installers as people run them, on a computer without Node.
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install on Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:AGENT_OFFICE2_OWN_NODE = '1' # as if there were none
+          powershell -NoProfile -ExecutionPolicy Bypass -File install\install.ps1
+          if ($LASTEXITCODE) { exit 1 }
+          $dir = "$env:LOCALAPPDATA\Programs\Agent Office v2"
+          & "$dir\node\node.exe" "$dir\launch.js" --no-window
+          if ($LASTEXITCODE) { exit 1 }
+          Invoke-WebRequest -UseBasicParsing http://localhost:4527/ | Out-Null
+          Stop-Process -Id (Invoke-RestMethod http://localhost:4527/api/pid)
+          Start-Sleep 1
+          powershell -NoProfile -ExecutionPolicy Bypass -File install\install.ps1 --uninstall
+          if (Test-Path $dir) { throw 'still there after uninstalling' }
+      - name: Install on Mac
+        if: runner.os == 'macOS'
+        run: |
+          set -e
+          app="$HOME/Applications/Agent Office v2.app"
+          env PATH=/usr/bin:/bin:/usr/sbin:/sbin bash "Install on Mac.command"
+          test -x "$app/Contents/Resources/app/node/node"
+          env PATH=/usr/bin:/bin:/usr/sbin:/sbin "$app/Contents/MacOS/agent-office" --no-window
+          curl -fsS http://localhost:4527/ >/dev/null
+          kill "$(curl -fsS http://localhost:4527/api/pid)"
+          bash install/install.sh --uninstall
+          test ! -e "$app"

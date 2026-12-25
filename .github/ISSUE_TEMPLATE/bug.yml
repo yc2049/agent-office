@@ -1,0 +1,36 @@
+name: Something is broken
+description: The office does something it shouldn't, or doesn't start
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: A screenshot helps. Look at it first, it can show your own chats. The demo (`npm run demo`) shows only made-up ones.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone else make it happen?
+      placeholder: |
+        1. Open the office
+        2. Click ...
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your system
+      options: [Windows, Mac, Linux]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions, as far as you know them
+      placeholder: Windows 11, Node 24, Claude Code 2.1
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: If it doesn't start, the end of `agent-office-v2.log` in your temp folder. Take out anything private.
+      render: text
